@@ -25,14 +25,14 @@
     color: var(--primary-color-text);
   }
 }
-
-.overlay {
+.insideHome {
   height: 110vh;
+}
+.overlay {
   width: 100%;
   position: relative;
 
   .header-holder {
-    height: 110vh;
     width: 100%;
     position: absolute;
     top: 0;

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MenuService } from '../../Services/menu.service';
 import { Router, RouterLink } from '@angular/router';
+import { HeaderComponent } from "../../Components/header/header.component";
 interface ContactDetails {
   id: string
   name: string;
@@ -33,7 +34,7 @@ interface Package {
 @Component({
   selector: 'app-order-page',
   standalone: true,
-  imports: [CommonModule, FormsModule,RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, HeaderComponent],
   templateUrl: './order-page.component.html',
 })
 export class OrderPageComponent implements OnInit {

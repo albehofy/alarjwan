@@ -1,6 +1,6 @@
 @if (images.length>0 && images[0].name != 'tempImageForTest' ) {
-<div class="overlay" data-aos="zoom-in-up">
-  <div class="header-holder">
+<div class="overlay"  data-aos="zoom-in-up">
+  <div class="header-holder" [class.insideHome]="!outOfHome">
     <nav>
       <ul class="brand-info d-flex">
         <li class="email flex-grow-1">
@@ -32,7 +32,11 @@
             <a [routerLink]="['/menu']"> قائمة الطعام </a>
           </li>
           <li class="link-holder">
+            @if(!outOfHome){
             <a href="javascript:void(0)" (click)="scroll('subscriptions')"> باقات البوفيهات الخارجية </a>
+          }@else{
+              <a [routerLink]="['/']"> باقات البوفيهات الخارجية </a>
+            }
           </li>
           <li class="link-holder">
             <a [routerLink]="['/contact-us']"> تواصل معنا </a>
@@ -40,16 +44,18 @@
         </ul>
       </div>
     </nav>
-
-    <header class="header">
-      <h1 data-aos="zoom-in-up" class="Effra_Rg">
-        {{header}}
-      </h1>
-      <p>{{title}}</p>
-      <h2 class="Effra_Rg">{{description}}</h2>
-    </header>
+    @if(!outOfHome){
+      <header class="header" >
+        <h1 data-aos="zoom-in-up" class="Effra_Rg">
+          {{header}}
+        </h1>
+        <p>{{title}}</p>
+        <h2 class="Effra_Rg">{{description}}</h2>
+      </header>
+    }
   </div>
-  @if (previousImage) {
+  @if(!outOfHome){
+    @if (previousImage) {
   <div class="bg">
     <img [src]="previousImage.src" alt="" [class.visible]="!fade" />
     <img [src]="image.src" alt="" [class.visible]="fade" />
@@ -60,6 +66,7 @@
   <div class="bg">
     <img [src]="images[0].src" alt="" [class.visible]="!fade" />
   </div>
+  }
   }
 </div>
 }

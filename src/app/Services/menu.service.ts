@@ -8,7 +8,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class MenuService {
   private apiBaseUrl = environment.apiUrl;
-  private apiUrl = '/api/Menus';
+  private apiUrl = '/api/Menus/all';
 
   Menu:BehaviorSubject<any> = new BehaviorSubject([]);
   constructor(private http: HttpClient) {}

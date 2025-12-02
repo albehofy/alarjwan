@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { MenuService } from '../../Services/menu.service';
 import { RouterLink } from '@angular/router';
 import { LoaderComponent } from "../../Components/loader/loader.component";
+import { HeaderComponent } from "../../Components/header/header.component";
 
 interface CartItem {
   name: string;
@@ -26,7 +27,7 @@ interface Dish {
   templateUrl: './global-menu.component.html',
   styleUrls: ['./global-menu.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink, LoaderComponent],
+  imports: [CommonModule, RouterLink, LoaderComponent, HeaderComponent],
 })
 export class GlobalMenuComponent implements OnInit {
   cartItems: CartItem[] = [];

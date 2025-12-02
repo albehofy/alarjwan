@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, Output, EventEmitter, Input } from '@angular/core';
 import { interval, Subscription } from 'rxjs';
 import * as AOS from 'aos';
 import { RouterLink } from '@angular/router';
@@ -18,7 +18,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   header = '';
   description = '';
   title = '';
-  hasSubscription= false; 
+  hasSubscription = false;
 
   images: Array<backgroundInterface> = [
   ];
@@ -29,7 +29,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   subscription!: Subscription;
   index = 0;
-
+  @Input() outOfHome: boolean = false;
 
 
   private homeService = inject(HomeComponentService)
@@ -49,7 +49,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       }
     })
     if (this.images.length > 0) {
-      this.hasSubscription = true; 
+      this.hasSubscription = true;
       this.subscription = interval(4000).subscribe(() => {
         this.previousImage = JSON.parse(JSON.stringify(this.image));
         this.index++;
@@ -85,7 +85,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if(this.hasSubscription){
+    if (this.hasSubscription) {
       this.subscription.unsubscribe();
     }
   }

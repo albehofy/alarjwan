@@ -4,9 +4,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SubscriptionService } from '../../Services/subscription.service';
+import { HeaderComponent } from "../../Components/header/header.component";
 
 interface MenuItem {
-  name: string;
+  id: string;
+  recipeName: string;
   description: string;
   image: string;
   count: number;
@@ -19,7 +21,7 @@ interface Category {
   description: string;
   limit: number;
   items: MenuItem[];
-  addons?: any[];
+  addons?: MenuItem[];
 }
 
 interface SelectedItem {
@@ -27,12 +29,13 @@ interface SelectedItem {
   categoryId: string;
   name: string;
   count: number;
+  image?: string;
 }
 
 @Component({
   selector: 'app-subscription',
   standalone: true,
-  imports: [CommonModule, FormsModule,RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, HeaderComponent],
   templateUrl: './subscription.component.html',
   styleUrls: ['./subscription.component.scss'],
 })
@@ -42,6 +45,12 @@ export class SubscriptionComponent implements OnInit {
   subscriptionName: string = '';
   numberOfPersons: number = 0;
   totalPrice: number = 0;
+  
+  // Modal properties
+  showItemModal: boolean = false;
+  selectedItem: MenuItem | null = null;
+  selectedItemCategory: Category | null = null;
+  
   constructor(
     private route: ActivatedRoute,
     private subscriptionService: SubscriptionService,
@@ -49,7 +58,6 @@ export class SubscriptionComponent implements OnInit {
   ) { }
 
   categories: Category[] = [];
-
   selectedItems: SelectedItem[] = [];
   showCart: boolean = false;
 
@@ -85,6 +93,87 @@ export class SubscriptionComponent implements OnInit {
     });
   }
 
+  // Item Modal Methods
+  openItemModal(item: MenuItem, section: Category): void {
+    if (item.disabled) return;
+    
+    this.selectedItem = { ...item };
+    this.selectedItemCategory = section;
+    this.showItemModal = true;
+    
+    // Prevent body scroll
+    document.body.style.overflow = 'hidden';
+  }
+  
+  openItemModalFromCart(item: SelectedItem): void {
+    const category = this.packageData?.sections?.find((s: any) => s.id === item.categoryId);
+    if (category) {
+      const actualItem = category.addons.find((a: any) => a.id === item.id);
+      if (actualItem) {
+        this.openItemModal(actualItem, category);
+        this.toggleCart(); // Close cart when opening modal
+      }
+    }
+  }
+  
+  closeItemModal(): void {
+    this.showItemModal = false;
+    this.selectedItem = null;
+    this.selectedItemCategory = null;
+    
+    // Restore body scroll
+    document.body.style.overflow = 'auto';
+  }
+  
+  // Quantity control methods for modal
+  increaseCountInModal(): void {
+    if (!this.selectedItem || !this.selectedItemCategory) return;
+    
+    const section = this.selectedItemCategory;
+    const actualItem = section.addons?.find((a: any) => a.id === this.selectedItem?.id);
+    
+    if (actualItem && !actualItem.disabled && !this.isCategoryLimitReached()) {
+      // Use the existing increaseCount method
+      this.increaseCount(section, actualItem);
+      // Update the modal item count
+      if (this.selectedItem) {
+        this.selectedItem.count = actualItem.count;
+      }
+    }
+  }
+  
+  decreaseCountInModal(): void {
+    if (!this.selectedItem || !this.selectedItemCategory || this.selectedItem.count === 0) return;
+    
+    const section = this.selectedItemCategory;
+    const actualItem = section.addons?.find((a: any) => a.id === this.selectedItem?.id);
+    
+    if (actualItem && actualItem.count > 0) {
+      // Use the existing decreaseCount method
+      this.decreaseCount(section, actualItem);
+      // Update the modal item count
+      if (this.selectedItem) {
+        this.selectedItem.count = actualItem.count;
+      }
+    }
+  }
+  
+  saveItemChanges(): void {
+    // Changes are already applied to the actual items
+    this.closeItemModal();
+  }
+  
+  isCategoryLimitReached(): boolean {
+    if (!this.selectedItemCategory) return true;
+    
+    const currentCount = this.selectedItemCategory.addons?.reduce(
+      (sum: number, item: any) => sum + item.count, 0
+    ) || 0;
+    
+    return currentCount >= this.selectedItemCategory.limit;
+  }
+
+  // Original methods with updates
   increaseCount(section: any, item: MenuItem): void {
     if (item.disabled) return;
 
@@ -133,6 +222,7 @@ export class SubscriptionComponent implements OnInit {
             categoryId: section.id,
             name: item.recipeName,
             count: item.count,
+            image: item.image
           });
         }
       });
@@ -142,13 +232,25 @@ export class SubscriptionComponent implements OnInit {
   toggleCart(): void {
     console.log('Toggling cart visibility');
     this.showCart = !this.showCart;
+    document.body.style.overflow = this.showCart ? 'hidden' : 'auto';
+  }
+
+  getItemImage(itemId: string): string {
+    let image = '';
+    this.packageData.sections.forEach((section: any) => {
+      const item = section.addons.find((a: any) => a.id === itemId);
+      if (item) {
+        image = item.image;
+      }
+    });
+    return image;
   }
 
   removeFromCart(itemToRemove: SelectedItem): void {
     this.packageData.sections.forEach((section: any) => {
       if (section.id === itemToRemove.categoryId) {
         section.addons.forEach((item: any) => {
-          if (item.name === itemToRemove.name) {
+          if (item.id === itemToRemove.id) {
             item.count = 0;
           }
         });
@@ -169,35 +271,28 @@ export class SubscriptionComponent implements OnInit {
     });
   }
 
-confirmOrder(): void {
-  // if (!this.isAllCategoriesComplete()) {
-  //   alert('يرجى اختيار جميع الأصناف المتاحة في كل فئة قبل تأكيد الاشتراك.');
-  //   return;
-  // }
+  confirmOrder(): void {
+    if (this.selectedItems.length === 0) {
+      alert('يرجى اختيار الأصناف أولاً');
+      return;
+    }
 
-  if (this.selectedItems.length === 0) {
-    alert('يرجى اختيار الأصناف أولاً');
-    return;
+    const packageData = {
+      name: this.packageData?.price,
+      id: this.packageId,
+      items: this.selectedItems
+    };
+
+    let containPackage = JSON.parse(localStorage.getItem('package') || '[]') || [];
+
+    if (!containPackage.some((p: any) => p.id === packageData.id)) {
+      containPackage.push(packageData);
+    }
+
+    localStorage.setItem('package', JSON.stringify(containPackage));
+
+    this.router.navigate(['/confirm-order']);
   }
-
-  const packageData = {
-    name: this.packageData?.price,
-    id: this.packageId,
-    items: this.selectedItems
-  };
-
-  let containPackage = JSON.parse(localStorage.getItem('package') || '[]') || [];
-
-  if (!containPackage.some((p: any) => p.id === packageData.id)) {
-    containPackage.push(packageData);
-  }
-
-  localStorage.setItem('package', JSON.stringify(containPackage));
-
-  // ✅ this will now always run
-  this.router.navigate(['/confirm-order']);
-}
-
 
   resetSelection(): void {
     this.packageData.sections.forEach((section: any) => {
@@ -208,5 +303,9 @@ confirmOrder(): void {
     });
     this.selectedItems = [];
     this.showCart = false;
+  }
+  
+  handleImageError(event: any): void {
+    event.target.src = 'assets/images/default-food.jpg';
   }
 }

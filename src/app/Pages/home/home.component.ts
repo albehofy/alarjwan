@@ -4,6 +4,7 @@ import { SeparatorComponent } from './separator/separator.component';
 import { HeaderComponent } from '../../Components/header/header.component';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { LoaderComponent } from "../../Components/loader/loader.component";
 
 
 // import * as AOS from 'aos';
@@ -11,12 +12,13 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [SeparatorComponent, HeaderComponent, RouterLink , CommonModule],
+  imports: [SeparatorComponent, HeaderComponent, RouterLink, CommonModule, LoaderComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent  {
     packages: any[] = [];
+    dataLoaded:boolean = false; 
    constructor(
     private SubscriptionService: SubscriptionService
   ) { }
@@ -30,6 +32,7 @@ export class HomeComponent  {
       next: (packages) => {
         console.log('Packages loaded:', packages);
         this.packages = packages;
+        this.dataLoaded = true; 
       },
       error: (err: any) => {
         console.error('Error loading packages:', err);
