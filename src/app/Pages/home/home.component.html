@@ -1,4 +1,5 @@
-<div style="overflow: hidden">
+<div style="overflow: hidden; background: #ede9df;">
+
   <!-- Header -->
   <app-header (scrollToSection)="scrollToSection($event)" />
   <!-- Seprator -->
@@ -53,6 +54,22 @@
 
   <!-- contact -->
 </div>
-x@if(!dataLoaded){
+<!-- New Section Modal -->
+@if(showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()" data-aos="zoom-in" data-aos-duration="400">
+      <button class="modal-close" (click)="closeModal()">✕</button>
+      <!-- <div class="modal-badge">جديد</div> -->
+      <div class="modal-img-wrapper">
+        <img src="assets/images/new.jpg" alt="إضافات جانبية" />
+      </div>
+      <div class="modal-content">
+        <h2>إضافات جانبية</h2>
+        <p>استمتع بأحدث إضافاتنا الجانبية المميزة التي تُكمل وجبتك بأفضل النكهات</p>
+      </div>
+    </div>
+  </div>
+}
+@if(!dataLoaded){
   <app-loader></app-loader>
 }

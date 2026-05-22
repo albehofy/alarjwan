@@ -16,15 +16,24 @@ import { LoaderComponent } from "../../Components/loader/loader.component";
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
 })
-export class HomeComponent  {
-    packages: any[] = [];
-    dataLoaded:boolean = false; 
-   constructor(
+export class HomeComponent {
+  packages: any[] = [];
+  dataLoaded: boolean = false;
+  constructor(
     private SubscriptionService: SubscriptionService
   ) { }
 
   ngOnInit() {
     this.loadPackages();
+    this.loadPackages();
+    setTimeout(() => {
+      this.showModal = true;
+    }, 600); // slight delay for better UX after page load
+  }
+  showModal: boolean = false;
+
+  closeModal(): void {
+    this.showModal = false;
   }
 
   loadPackages(): void {
@@ -32,7 +41,7 @@ export class HomeComponent  {
       next: (packages) => {
         console.log('Packages loaded:', packages);
         this.packages = packages;
-        this.dataLoaded = true; 
+        this.dataLoaded = true;
       },
       error: (err: any) => {
         console.error('Error loading packages:', err);
@@ -42,11 +51,11 @@ export class HomeComponent  {
 
 
   scrollToSection(sectionId: string) {
-  const el = document.getElementById(sectionId);
-  if (el) {
-    const yOffset = -80; // optional offset for fixed header
-    const y = el.getBoundingClientRect().top + window.scrollY + yOffset;
-    window.scrollTo({ top: y, behavior: 'smooth' });
+    const el = document.getElementById(sectionId);
+    if (el) {
+      const yOffset = -80; // optional offset for fixed header
+      const y = el.getBoundingClientRect().top + window.scrollY + yOffset;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
   }
-}
 }

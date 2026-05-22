@@ -1,5 +1,5 @@
 @if (images.length>0 && images[0].name != 'tempImageForTest' ) {
-<div class="overlay"  data-aos="zoom-in-up">
+<div class="overlay" data-aos="zoom-in-up">
   <div class="header-holder" [class.insideHome]="!outOfHome">
     <nav>
       <ul class="brand-info d-flex">
@@ -34,8 +34,8 @@
           <li class="link-holder">
             @if(!outOfHome){
             <a href="javascript:void(0)" (click)="scroll('subscriptions')"> باقات البوفيهات الخارجية </a>
-          }@else{
-              <a [routerLink]="['/']"> باقات البوفيهات الخارجية </a>
+            }@else{
+            <a [routerLink]="['/']"> باقات البوفيهات الخارجية </a>
             }
           </li>
           <li class="link-holder">
@@ -44,29 +44,25 @@
         </ul>
       </div>
     </nav>
-    @if(!outOfHome){
-      <header class="header" >
-        <h1 data-aos="zoom-in-up" class="Effra_Rg">
-          {{header}}
-        </h1>
-        <p>{{title}}</p>
-        <h2 class="Effra_Rg">{{description}}</h2>
-      </header>
-    }
+    <header class="header">
+      <h1 data-aos="zoom-in-up" class="Effra_Rg">
+        {{header}}
+      </h1>
+      <p>{{title}}</p>
+      <h2 class="Effra_Rg">{{description}}</h2>
+    </header>
   </div>
-  @if(!outOfHome){
-    @if (previousImage) {
+  @if(images.length > 1){
   <div class="bg">
-    <img [src]="previousImage.src" alt="" [class.visible]="!fade" />
-    <img [src]="image.src" alt="" [class.visible]="fade" />
+    <!-- <img [src]="previousImage.src" alt="" [class.visible]="!fade" /> -->
+    <img [src]="sliderArray[0].src" [class.visible]="!fade" />
   </div>
-
   }
+
   @if (images.length == 1) {
   <div class="bg">
     <img [src]="images[0].src" alt="" [class.visible]="!fade" />
   </div>
-  }
   }
 </div>
 }

@@ -36,7 +36,7 @@ export class GlobalMenuComponent implements OnInit {
   loader: boolean = true;
   cuisineTitle = 'المأكولات العالمية';
   cuisineSubtitle = 'اكتشف أطباق لذيذة من حول العالم';
-  cuisineBgImage = "linear-gradient(rgba(99, 115, 89, 0.8), rgba(99, 115, 89, 0.8)), url('http://static.photos/food/1200x630/401')";
+  cuisineBgImage = "linear-gradient(rgba(99, 115, 89, 0.8), rgba(99, 115, 89, 0.8)), url('/assets/images/alarjwan7.jpg')";
 
   selectedDish: Dish | null = null;
   showDishModal: boolean = false;
@@ -54,17 +54,7 @@ export class GlobalMenuComponent implements OnInit {
   ngOnInit(): void {
     this.loadCartFromStorage();
     this.loadAllMenuData();
-    this.MenuService.Menu.subscribe({
-      next: res => {
-        this.menuData = res.menuData;
-        this.categories = res.categories;
-        
-      }
-    }); 
-    
-    window.setTimeout(() => {
-      this.loader = false;
-    }, 1000);
+
   }
 
   // Load menu data
@@ -80,12 +70,17 @@ export class GlobalMenuComponent implements OnInit {
             dishes: cat.items.map((dish: any) => ({
               id: dish.id ?? '0',
               name: dish.name,
+              isVisible: dish.isVisible,
               desc: dish.description,
               img: dish.image,
               price: dish.price,
             })),
           }))
         );
+
+        window.setTimeout(() => {
+        this.loader = false;
+      }, 5000)
 
         this.menuData = data.map((menu: any) => ({
           name: menu.menuName,
@@ -95,8 +90,8 @@ export class GlobalMenuComponent implements OnInit {
 
         if (this.menuData.length) {
           this.cuisineTitle = this.menuData[0].name;
-          this.cuisineBgImage = this.menuData[0].image;
-                this.updateCuisineHeader(this.categories[0].name, this.categories[0].image)
+          // this.cuisineBgImage = this.menuData[0].image;
+          this.updateCuisineHeader(this.categories[0].name, this.categories[0].image)
 
         }
         localStorage.setItem('menuData', JSON.stringify(this.menuData))
@@ -104,6 +99,9 @@ export class GlobalMenuComponent implements OnInit {
       },
       error: (err: any) => {
         console.error('Error loading packages:', err);
+        window.setTimeout(() => {
+        this.loader = false;
+      }, 5000)
       },
     });
   }
@@ -112,7 +110,7 @@ export class GlobalMenuComponent implements OnInit {
   updateCuisineHeader(name: string, imageUrl: string): void {
     this.cuisineTitle = `${name}`;
     this.cuisineSubtitle = `اكتشف أطباق ${name} اللذيذة`;
-    this.cuisineBgImage = `linear-gradient(rgba(99, 115, 89, 0.8), rgba(99, 115, 89, 0.8)), url('${imageUrl}')`;
+    // this.cuisineBgImage = `linear-gradient(rgba(99, 115, 89, 0.8), rgba(99, 115, 89, 0.8)), url('${imageUrl}')`;
   }
 
   // 🔹 Add to cart
@@ -208,10 +206,5 @@ export class GlobalMenuComponent implements OnInit {
       }
     }
   }
-
-  // // 🔹 Go back to home
-  // goBack(): void {
-  //   this.router.navigate(['/home']);
-  // }
 
 }

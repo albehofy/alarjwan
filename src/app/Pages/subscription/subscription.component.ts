@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import * as AOS from 'aos';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,6 +13,7 @@ interface MenuItem {
   image: string;
   count: number;
   disabled?: boolean;
+  limit:number;
 }
 
 interface Category {
@@ -67,10 +68,18 @@ export class SubscriptionComponent implements OnInit {
       easing: 'ease-in-out',
       once: true,
     });
-    this.loadpackageData();
+    this.loadPackageData();
   }
 
-  loadpackageData(): void {
+  // Prevent scrolling when modals are open
+  // @HostListener('wheel', ['$event'])
+  // onWheel(event: WheelEvent) {
+  //   if (this.showItemModal || this.showCart) {
+  //     event.preventDefault();
+  //   }
+  // }
+
+  loadPackageData(): void {
     this.packageId = Number(this.route.snapshot.paramMap.get('id'));
     this.subscriptionService.getPackageById(this.packageId).subscribe({
       next: (data) => {
@@ -79,12 +88,21 @@ export class SubscriptionComponent implements OnInit {
         this.subscriptionName = this.packageData.name;
         this.numberOfPersons = this.packageData.persons;
         this.totalPrice = this.packageData.price;
+
+        
+        // Initialize counts and disabled states
         this.packageData.sections.forEach((section: any) => {
           section.addons = section.addons.map((addon: any) => ({
             ...addon,
             count: 0,
             disabled: false,
+            limit: addon.limit != null && addon.limit > 0 ?addon.limit : 2 
           }));
+        });
+        
+        // Update initial limits
+        this.packageData.sections.forEach((section: any) => {
+          this.updateLimits(section);
         });
       },
       error: (error) => {
@@ -102,7 +120,7 @@ export class SubscriptionComponent implements OnInit {
     this.showItemModal = true;
     
     // Prevent body scroll
-    document.body.style.overflow = 'hidden';
+    // document.body.style.overflow = 'hidden';
   }
   
   openItemModalFromCart(item: SelectedItem): void {
@@ -122,7 +140,7 @@ export class SubscriptionComponent implements OnInit {
     this.selectedItemCategory = null;
     
     // Restore body scroll
-    document.body.style.overflow = 'auto';
+    // document.body.style.overflow = 'auto';
   }
   
   // Quantity control methods for modal
@@ -133,9 +151,7 @@ export class SubscriptionComponent implements OnInit {
     const actualItem = section.addons?.find((a: any) => a.id === this.selectedItem?.id);
     
     if (actualItem && !actualItem.disabled && !this.isCategoryLimitReached()) {
-      // Use the existing increaseCount method
       this.increaseCount(section, actualItem);
-      // Update the modal item count
       if (this.selectedItem) {
         this.selectedItem.count = actualItem.count;
       }
@@ -149,9 +165,7 @@ export class SubscriptionComponent implements OnInit {
     const actualItem = section.addons?.find((a: any) => a.id === this.selectedItem?.id);
     
     if (actualItem && actualItem.count > 0) {
-      // Use the existing decreaseCount method
       this.decreaseCount(section, actualItem);
-      // Update the modal item count
       if (this.selectedItem) {
         this.selectedItem.count = actualItem.count;
       }
@@ -159,7 +173,6 @@ export class SubscriptionComponent implements OnInit {
   }
   
   saveItemChanges(): void {
-    // Changes are already applied to the actual items
     this.closeItemModal();
   }
   
@@ -177,10 +190,7 @@ export class SubscriptionComponent implements OnInit {
   increaseCount(section: any, item: MenuItem): void {
     if (item.disabled) return;
 
-    const currentTotal = section.addons.reduce(
-      (sum: number, it: any) => sum + it.count,
-      0
-    );
+    const currentTotal = this.getCategorySelectedCount(section);
     if (currentTotal >= section.limit) {
       this.updateLimits(section);
       return;
@@ -200,10 +210,7 @@ export class SubscriptionComponent implements OnInit {
   }
 
   updateLimits(section: any): void {
-    const totalInCategory = section.addons.reduce(
-      (sum: number, item: any) => sum + item.count,
-      0
-    );
+    const totalInCategory = this.getCategorySelectedCount(section);
     const limitReached = totalInCategory >= section.limit;
 
     section.addons.forEach((item: any) => {
@@ -230,20 +237,19 @@ export class SubscriptionComponent implements OnInit {
   }
 
   toggleCart(): void {
-    console.log('Toggling cart visibility');
     this.showCart = !this.showCart;
-    document.body.style.overflow = this.showCart ? 'hidden' : 'auto';
+    // document.body.style.overflow = this.showCart ? 'hidden' : 'auto';
   }
 
   getItemImage(itemId: string): string {
     let image = '';
-    this.packageData.sections.forEach((section: any) => {
-      const item = section.addons.find((a: any) => a.id === itemId);
+    this.packageData?.sections?.forEach((section: any) => {
+      const item = section.addons?.find((a: any) => a.id === itemId);
       if (item) {
         image = item.image;
       }
     });
-    return image;
+    return image || 'assets/images/default-food.jpg';
   }
 
   removeFromCart(itemToRemove: SelectedItem): void {
@@ -261,40 +267,127 @@ export class SubscriptionComponent implements OnInit {
     this.updateSelectedItems();
   }
 
+  // Validation Methods
   isAllCategoriesComplete(): boolean {
+    if (!this.packageData || !this.packageData.sections) return false;
+    
     return this.packageData.sections.every((section: any) => {
-      const totalSelected = section.addons.reduce(
-        (sum: number, item: any) => sum + item.count,
-        0
-      );
+      const totalSelected = this.getCategorySelectedCount(section);
       return totalSelected === section.limit;
     });
   }
 
+  getCategorySelectedCount(section: any): number {
+    if (!section || !section.addons) return 0;
+    return section.addons.reduce((sum: number, item: any) => sum + item.count, 0);
+  }
+
+  getTotalSelectedCount(): number {
+    if (!this.packageData || !this.packageData.sections) return 0;
+    
+    return this.packageData.sections.reduce((total: number, section: any) => {
+      return total + this.getCategorySelectedCount(section);
+    }, 0);
+  }
+
+  getTotalRequiredCount(): number {
+    if (!this.packageData || !this.packageData.sections) return 0;
+    
+    return this.packageData.sections.reduce((total: number, section: any) => {
+      return total + section.limit;
+    }, 0);
+  }
+
+  getRemainingItemsCount(): number {
+    return this.getTotalRequiredCount() - this.getTotalSelectedCount();
+  }
+
+  getSelectionProgress(): number {
+    const totalRequired = this.getTotalRequiredCount();
+    if (totalRequired === 0) return 0;
+    
+    const progress = (this.getTotalSelectedCount() / totalRequired) * 100;
+    return Math.min(100, Math.round(progress));
+  }
+
+  getIncompleteCategoriesNames(): string {
+    if (!this.packageData || !this.packageData.sections) return '';
+    
+    const incompleteCategories = this.packageData.sections.filter((section: any) => {
+      return this.getCategorySelectedCount(section) < section.limit;
+    });
+    
+    return incompleteCategories.map((section: any) => section.name).join('، ');
+  }
+
+  // Save package to localStorage (OLD VERSION METHOD)
+  saveToLocalStorage(): void {
+    const packageData = {
+      name:this.packageData?.name,
+      price: this.packageData?.price, // Important: uses price as name like old version
+      id: this.packageId,
+      items: this.selectedItems
+    };
+
+    // Get existing packages from localStorage
+    let containPackage = JSON.parse(localStorage.getItem('package') || '[]') || [];
+
+    // Check if this package already exists
+    const existingIndex = containPackage.findIndex((p: any) => p.id === packageData.id);
+    
+    if (existingIndex !== -1) {
+      // Update existing package
+      containPackage[existingIndex] = packageData;
+    } else {
+      // Add new package
+      containPackage.push(packageData);
+    }
+
+    // Save back to localStorage
+    localStorage.setItem('package', JSON.stringify(containPackage));
+  }
+
+  // Get packages from localStorage
+  getPackagesFromStorage(): any[] {
+    const packagesString = localStorage.getItem('package');
+    if (!packagesString) return [];
+    
+    try {
+      return JSON.parse(packagesString) || [];
+    } catch (error) {
+      console.error('Error parsing packages from localStorage:', error);
+      return [];
+    }
+  }
+
   confirmOrder(): void {
+    // Validate all categories are complete
+    if (!this.isAllCategoriesComplete()) {
+      this.showCart = true;
+      this.scrollToTop();
+      
+      // Show alert in Saudi dialect
+      setTimeout(() => {
+        alert('يا حبّي لازم تختار كل الأصناف المطلوبة قبل التأكيد! شيك على السلة واكمل الاختيار.');
+      }, 300);
+      return;
+    }
+
     if (this.selectedItems.length === 0) {
       alert('يرجى اختيار الأصناف أولاً');
       return;
     }
 
-    const packageData = {
-      name: this.packageData?.price,
-      id: this.packageId,
-      items: this.selectedItems
-    };
+    // Save to localStorage using OLD VERSION METHOD
+    this.saveToLocalStorage();
 
-    let containPackage = JSON.parse(localStorage.getItem('package') || '[]') || [];
-
-    if (!containPackage.some((p: any) => p.id === packageData.id)) {
-      containPackage.push(packageData);
-    }
-
-    localStorage.setItem('package', JSON.stringify(containPackage));
-
+    // Navigate to confirmation page
     this.router.navigate(['/confirm-order']);
   }
 
   resetSelection(): void {
+    if (!this.packageData?.sections) return;
+    
     this.packageData.sections.forEach((section: any) => {
       section.addons.forEach((item: any) => {
         item.count = 0;
@@ -303,9 +396,14 @@ export class SubscriptionComponent implements OnInit {
     });
     this.selectedItems = [];
     this.showCart = false;
+    // document.body.style.overflow = 'auto';
   }
   
   handleImageError(event: any): void {
     event.target.src = 'assets/images/default-food.jpg';
+  }
+
+  scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

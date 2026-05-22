@@ -31,6 +31,7 @@
   height: 250px;
   min-width: 270px;
   margin: auto;
+  margin-left: 10%;
 
   .object-cover {
     object-fit: fill;
@@ -81,7 +82,7 @@
   // height: 82%;
   z-index: 999;
   top: 12%;
-  left: 10%;
+  // left: 10%;
 
   &:hover {
     // scale: 1.1;

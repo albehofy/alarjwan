@@ -1,12 +1,19 @@
-<div class="about">
+<!-- Back Button -->
+<div class="container mx-auto px-4 py-4 flex items-center justify-end">
+    <button [routerLink]="['/']"
+        class="inline-flex w-[max-content] items-center gap-2 text-[#637359] font-semibold hover:text-[#4a5a40] transition">
+        <span>العودة للرئيسية</span>
+        <i class="fas fa-arrow-left text-lg"></i>
+    </button>
+</div>
+<div class="about bg-[#ede9df]">
     <!-- Hero Section -->
     <section
         class="bg-gradient-to-l from-[#637359] to-[#637359] text-white  text-center shadow-xl relative overflow-hidden">
-        <div class="absolute inset-0 bg-repeat bg-cover"
-            style="background-image: url('assets/images/alarjwan7.jpg');">
+        <div class="absolute inset-0 bg-repeat bg-cover" style="background-image: url('assets/images/alarjwan7.jpg');">
         </div>
-        <div class="global-header"> <app-header [outOfHome]="true" /></div>
-    <div class="mt-140"></div>
+        <!-- <div class="global-header"> <app-header [outOfHome]="true" /></div> -->
+        <div class="mt-140"></div>
         <div class="container mx-auto px-4 relative z-10 py-20">
             <h1 class="text-5xl md:text-6xl font-bold mb-6" data-aos="fade-down"> مطعم الأرجوان</h1>
             <p class="max-w-3xl mx-auto text-xl md:text-2xl leading-relaxed" data-aos="fade-up" data-aos-delay="200">
@@ -40,7 +47,7 @@
                 </p>
             </div>
             <div data-aos="fade-right" class="relative">
-                <img src="http://static.photos/restaurant/640x360/123" alt="مطعم الأرجوان"
+                <img src="/assets/images/about-img.jpg" alt="مطعم الأرجوان"
                     class="rounded-2xl shadow-2xl w-full">
                 <div class="absolute -bottom-6 -left-6 bg-[#637359] text-white py-3 px-6 rounded-lg shadow-lg">
                     <span class="font-bold text-xl">منذ 2010</span>

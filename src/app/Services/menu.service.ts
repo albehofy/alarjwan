@@ -8,14 +8,14 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class MenuService {
   private apiBaseUrl = environment.apiUrl;
-  private apiUrl = '/api/Menus/all';
+  private apiUrl = '/api/Menus';
 
   Menu:BehaviorSubject<any> = new BehaviorSubject([]);
   constructor(private http: HttpClient) {}
 
     // Fetch all menus data
     getAllMenuData(): Observable<any> {
-      return this.http.get<any>(`${this.apiBaseUrl}${this.apiUrl}`);
+      return this.http.get<any>(`${this.apiBaseUrl}${this.apiUrl}?page=1&limit=10`);
     }
     requestOrder(data:any): Observable<any> {
       return this.http.post<any>(`${this.apiBaseUrl}/api/Orders`,data);

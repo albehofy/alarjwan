@@ -1,0 +1,33 @@
+<div class="client-form">
+
+  <h2>تسجيل بيانات العميل</h2>
+
+  <div class="form-group">
+    <label>الاسم</label>
+    <input type="text" [(ngModel)]="name" placeholder="أدخل الاسم" />
+  </div>
+
+  <div class="form-group">
+    <label>رقم الهاتف (سعودي)</label>
+    <input type="tel" [(ngModel)]="phone" placeholder="+9665XXXXXXXX" pattern="^\+9665\d{8}$" />
+  </div>
+
+
+  <div class="form-group">
+    <label>العنوان</label>
+    <input type="text" [(ngModel)]="address" placeholder="أدخل العنوان" />
+  </div>
+
+  <div class="form-group">
+    <label>صورة الفاتورة</label>
+    <input type="file" (change)="onFileSelected($event)" accept="image/*" />
+  </div>
+
+  <button (click)="submit()" [disabled]="isLoading">
+    {{ isLoading ? 'جاري الإرسال...' : 'إرسال البيانات' }}
+  </button>
+
+  <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+  <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+</div>

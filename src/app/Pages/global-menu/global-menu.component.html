@@ -1,7 +1,14 @@
+<!-- Back Button -->
+<div class="container mx-auto px-4 py-4 flex items-center justify-end">
+    <button [routerLink]="['/']"
+        class="inline-flex w-[max-content] items-center gap-2 text-[#637359] font-semibold hover:text-[#4a5a40] transition">
+        <span>العودة للرئيسية</span>
+        <i class="fas fa-arrow-left text-lg"></i>
+    </button>
+</div>
 <div class="bg-[#ede9df]">
   <!-- Back Button -->
- <div class="global-header"> <app-header [outOfHome]="true" /></div>
-
+ <!-- <div class="global-header"> <app-header [outOfHome]="true" /></div> -->
 
   <!-- Header -->
   <div id="cuisine-header" class="bg-[#637359] py-16 text-center bg-cover bg-center"
@@ -39,7 +46,8 @@
         <div class="text-center">
           <button (click)="updateCuisineHeader(section.name, section.image); scrollToSection(section.id)"
             class="flex-shrink-0 min-w-[105px] w-[105px] h-[105px] flex items-center justify-center border font-semibold rounded-full border  overflow-hidden relative group cursor-pointer">
-            <img [src]="section.image" class="w-full h-full object-cover" />
+            <img [src]="section.image" class="w-full h-full object-cover" loading="lazy"
+  decoding="async" />
           </button>
           <span class="text-sm">{{ section.name }}</span>
           <!-- <div
@@ -72,6 +80,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
           @for (dish of section.dishes; track dish.id) {
           <div (click)="openDishModal(dish)"
+          *ngIf="dish.isVisible"
             class="custom-border card-wrappere-relative  text-white rounded-xl overflow-hidden transition-transform duration-300 cursor-pointer">
             <img src="/assets/images/pattern.png" [alt]="dish.name" class="top-pattern pattern " />
             <img src="/assets/images/pattern2.png" [alt]="dish.name" class="bottom-pattern pattern" />
@@ -79,8 +88,9 @@
             <div class="py-5 px-3">
               <div class="alarjwan-card">
                 <!-- <img [src]="'https://picsum.photos/300/250'" [alt]="dish.name" class="w-full h-full object-cover item-img rounded-lg" /> -->
-                <img [src]="dish.img" [alt]="dish.name"
-                  class="w-full h-custom-auto object-cover h-auto item-img rounded-lg" />
+                <img [src]="dish.img" [alt]="dish.name" loading="lazy"
+  decoding="async"
+                  class="w-full h-custom-auto h-auto item-img rounded-lg" />
               </div>
 
 
@@ -161,7 +171,8 @@
         class="absolute close-modal text-gray-600 hover:text-gray-900 text-xl font-bold">
         &times;
       </button>
-      <img [src]="selectedDish?.img" [alt]="selectedDish?.name" class="w-full h-50 object-cover rounded-lg mb-4" />
+      <img [src]="selectedDish?.img" loading="lazy"
+  decoding="async" [alt]="selectedDish?.name" class="w-full h-50 object-cover rounded-lg mb-4" />
       <h2 class="text-2xl font-bold text-[#637359] mb-2 text-center">
         {{ selectedDish?.name }}
       </h2>

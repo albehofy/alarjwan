@@ -7,6 +7,7 @@ import { GlobalMenuComponent } from './Pages/global-menu/global-menu.component';
 import { OrderPageComponent } from './Pages/order-page/order-page.component';
 import { DashboardComponent } from './Pages/dashboard/dashboard.component';
 import { LayoutComponent } from './Pages/layout/layout.component';
+import { ClientComponent } from './Pages/clients/client.component';
 
 export const routes: Routes = [
   {
@@ -19,6 +20,7 @@ export const routes: Routes = [
       { path: 'contact-us', component: ContactUsComponent },
       { path: 'menu', component: GlobalMenuComponent },
       { path: 'confirm-order', component: OrderPageComponent },
+      { path: 'client', component: ClientComponent },
     ],
   },
 
