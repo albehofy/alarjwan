@@ -11,7 +11,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Inject the built dashboard CSS
-    const cssHref = '/assets/dashboard/assets/index-BA3hAFHq.css';
+    const cssHref = '/assets/dashboard/assets/index--BgJiDeY.css';
     if (!document.querySelector(`link[href="${cssHref}"]`)) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -21,7 +21,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     // Ensure root container exists
     let container = this.el.nativeElement.querySelector(
-      '#root'
+      '#root',
     ) as HTMLElement | null;
     if (!container) {
       container = document.createElement('div');
@@ -30,7 +30,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
 
     // Inject the built dashboard JS bundle
-    const scriptSrc = '/assets/dashboard/assets/index-Dk-1N88y.js';
+    const scriptSrc = '/assets/dashboard/assets/index-F-Gs1SNW.js';
     if (!document.querySelector(`script[src="${scriptSrc}"]`)) {
       const script = document.createElement('script');
       script.type = 'module';
